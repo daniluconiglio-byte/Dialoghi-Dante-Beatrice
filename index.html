@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fumetti di Letteratura Italiana - I.T.E.S. "F.M. Genco"</title>
+  <!-- Google Fonts per stile fumettistico -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-yellow: #FFD60A;
+      --comic-red: #E63946;
+      --comic-blue: #1D3557;
+      --comic-cyan: #00B4D8;
+      --comic-white: #FFFFFF;
+      --comic-black: #111111;
+      --halftone-dot: rgba(17, 17, 17, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Comic Neue', cursive, sans-serif;
+      background-color: var(--bg-yellow);
+      /* Effetto retino tipografico (halftone) */
+      background-image: radial-gradient(var(--halftone-dot) 2px, transparent 2px);
+      background-size: 16px 16px;
+      color: var(--comic-black);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* HEADER STILE FUMETTO */
+    header {
+      background-color: var(--comic-red);
+      color: var(--comic-white);
+      border-bottom: 5px solid var(--comic-black);
+      padding: 1.5rem 1rem 2.2rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 6px 0 var(--comic-black);
+    }
+
+    .school-badge {
+      display: inline-block;
+      background-color: var(--comic-blue);
+      color: var(--bg-yellow);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      padding: 0.35rem 0.9rem;
+      border: 3px solid var(--comic-black);
+      box-shadow: 4px 4px 0 var(--comic-black);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      transform: rotate(-1.5deg);
+    }
+
+    header h1 {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      letter-spacing: 2px;
+      text-shadow: 3px 3px 0 var(--comic-black), -1px -1px 0 var(--comic-black), 1px -1px 0 var(--comic-black), -1px 1px 0 var(--comic-black);
+      margin-bottom: 0.5rem;
+      line-height: 1.1;
+    }
+
+    /* NUVOLETTA SPEECH BUBBLE NELL'HEADER */
+    .speech-bubble {
+      position: relative;
+      background: var(--comic-white);
+      color: var(--comic-black);
+      border: 3px solid var(--comic-black);
+      border-radius: 20px;
+      padding: 0.8rem 1.2rem;
+      max-width: 600px;
+      margin: 0.8rem auto 0;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 5px 5px 0 var(--comic-black);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 14px 16px;
+      border-style: solid;
+      border-color: var(--comic-black) transparent;
+      display: block;
+      width: 0;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 11px 13px;
+      border-style: solid;
+      border-color: var(--comic-white) transparent;
+      display: block;
+      width: 0;
+    }
+
+    /* FILTRI / NAVIGAZIONE */
+    .controls {
+      max-width: 1100px;
+      margin: 1.8rem auto 1rem;
+      padding: 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      background-color: var(--comic-white);
+      color: var(--comic-black);
+      border: 3px solid var(--comic-black);
+      padding: 0.45rem 1rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--comic-black);
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background-color: var(--comic-cyan);
+      color: var(--comic-white);
+      text-shadow: 1.5px 1.5px 0 var(--comic-black);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--comic-black);
+    }
+
+    .filter-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--comic-black);
+    }
+
+    /* GRIGLIA DELLE STORIE */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .comics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.8rem;
+      margin-top: 1.2rem;
+    }
+
+    /* CARD DEL SINGOLO FUMETTO (PANNELLO) */
+    .comic-card {
+      background-color: var(--comic-white);
+      border: 4px solid var(--comic-black);
+      box-shadow: 8px 8px 0 var(--comic-black);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .comic-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .cover-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: #eee;
+      border-bottom: 4px solid var(--comic-black);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .cover-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .comic-card:hover .cover-wrapper img {
+      transform: scale(1.04);
+    }
+
+    /* ETICHETTA NUMERO PAGINE */
+    .pages-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: var(--bg-yellow);
+      color: var(--comic-black);
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      padding: 0.25rem 0.65rem;
+      border: 3px solid var(--comic-black);
+      box-shadow: 3px 3px 0 var(--comic-black);
+      transform: rotate(3deg);
+    }
+
+    /* ETICHETTA CLASSE */
+    .class-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background-color: var(--comic-red);
+      color: var(--comic-white);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.6rem;
+      border: 2.5px solid var(--comic-black);
+      box-shadow: 3px 3px 0 var(--comic-black);
+    }
+
+    .card-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .author-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--comic-blue);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.65rem;
+      letter-spacing: 1px;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+      color: var(--comic-black);
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+      flex-grow: 1;
+    }
+
+    .read-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      width: 100%;
+      padding: 0.65rem;
+      background-color: var(--comic-red);
+      color: var(--comic-white);
+      text-shadow: 1.5px 1.5px 0 var(--comic-black);
+      border: 3px solid var(--comic-black);
+      box-shadow: 4px 4px 0 var(--comic-black);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .read-btn:hover {
+      background-color: #d62839;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--comic-black);
+    }
+
+    .read-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--comic-black);
+    }
+
+    /* LETTORE FUMETTI A SCHERMO INTERO (MODAL READER) */
+    .reader-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 17, 17, 0.94);
+      z-index: 1000;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .reader-modal.open {
+      display: flex;
+    }
+
+    .reader-header {
+      background-color: var(--comic-blue);
+      color: var(--comic-white);
+      padding: 0.75rem 1rem;
+      border-bottom: 4px solid var(--comic-black);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .reader-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .close-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.15rem;
+      background-color: var(--comic-red);
+      color: var(--comic-white);
+      border: 3px solid var(--comic-black);
+      padding: 0.3rem 0.8rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--comic-black);
+      flex-shrink: 0;
+    }
+
+    /* AREA IMMAGINE CON SUPPORT ZOOM DA SMARTPHONE */
+    .reader-stage {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 0.8rem;
+      position: relative;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .reader-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border: 4px solid var(--comic-white);
+      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+      transition: transform 0.25s ease;
+      transform-origin: center center;
+      cursor: zoom-in;
+    }
+
+    .reader-stage img.zoomed {
+      max-width: none;
+      max-height: none;
+      width: 165%;
+      cursor: zoom-out;
+    }
+
+    /* CONTROLLI SFOGLIA PAGINE IN BASSO (OTTIMIZZATI PER POLLICE SU SMARTPHONE) */
+    .reader-footer {
+      background-color: var(--bg-yellow);
+      border-top: 4px solid var(--comic-black);
+      padding: 0.7rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      background-color: var(--comic-white);
+      color: var(--comic-black);
+      border: 3px solid var(--comic-black);
+      padding: 0.5rem 1rem;
+      box-shadow: 3px 3px 0 var(--comic-black);
+      cursor: pointer;
+      min-width: 95px;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .page-indicator {
+      font-family: 'Bangers', cursive;
+      font-size: 1.3rem;
+      background-color: var(--comic-white);
+      padding: 0.3rem 0.8rem;
+      border: 3px solid var(--comic-black);
+      text-align: center;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* FOOTER */
+    footer {
+      background-color: var(--comic-blue);
+      color: var(--comic-white);
+      border-top: 5px solid var(--comic-black);
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    footer strong {
+      color: var(--bg-yellow);
+    }
+
+    /* ADATTAMENTI SPECIFICI SMARTPHONE */
+    @media (max-width: 480px) {
+      header {
+        padding: 1.2rem 0.8rem 1.8rem;
+      }
+      .speech-bubble {
+        font-size: 0.92rem;
+        padding: 0.7rem 0.9rem;
+      }
+      .comics-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .nav-btn {
+        padding: 0.5rem 0.7rem;
+        min-width: 80px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTESTAZIONE -->
+  <header>
+    <div class="school-badge">I.T.E.S. "F.M. Genco" • Classi Terze</div>
+    <h1>LETTERATURA A FUMETTI!</h1>
+    <div class="speech-bubble">
+      💥 I grandi classici della Letteratura Italiana illustrati e reinterpretati dagli studenti delle classi terze! Tocca una storia per sfogliare tutte le tavole! 💬
+    </div>
+  </header>
+
+  <!-- PULSANTI FILTRO PER TEMA / AUTORE -->
+  <nav class="controls" aria-label="Filtra fumetti">
+    <button class="filter-btn active" data-filter="all">Tutti i fumetti</button>
+    <button class="filter-btn" data-filter="dante">Dante &amp; Medioevo</button>
+    <button class="filter-btn" data-filter="novelle">Boccaccio &amp; Novelle</button>
+    <button class="filter-btn" data-filter="rinascimento">Umanesimo &amp; Rinascimento</button>
+  </nav>
+
+  <!-- GRIGLIA DEI FUMETTI -->
+  <main class="container">
+    <div class="comics-grid" id="comicsGrid">
+      <!-- Le card dei fumetti vengono generate dinamicamente dallo script qui sotto -->
+    </div>
+  </main>
+
+  <!-- LETTORE SFOGLIA-PAGINE A SCHERMO INTERO (LIGHTBOX) -->
+  <div class="reader-modal" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-header">
+      <div class="reader-title" id="readerTitle">Titolo Fumetto</div>
+      <button class="close-btn" id="closeReader" aria-label="Chiudi lettore">✕ CHIUDI</button>
+    </div>
+
+    <div class="reader-stage" id="readerStage">
+      <img id="comicPageImg" src="" alt="Tavola del fumetto">
+      <div class="zoom-hint">🔍 Tocca la tavola per ingrandire</div>
+    </div>
+
+    <div class="reader-footer">
+      <button class="nav-btn" id="prevPage">◀ INDIETRO</button>
+      <div class="page-indicator" id="pageIndicator">Pag. 1 / 4</div>
+      <button class="nav-btn" id="nextPage">AVANTI ▶</button>
+    </div>
+  </div>
+
+  <!-- PIÈ DI PAGINA -->
+  <footer>
+    <p>Progetto Didattico di Letteratura Italiana — <strong>Istituto Tecnico Economico Statale "F.M. Genco"</strong></p>
+    <p style="font-size: 0.85rem; margin-top: 0.3rem; opacity: 0.9;">Realizzato dagli studenti delle classi 3ª • Anno Scolastico 2025/2026</p>
+  </footer>
+
+  <!-- JAVASCRIPT CON I DATI DEI FUMETTI E IL LETTORE INTERATTIVO -->
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURAZIONE DEL FUMETTO E DELLE STORIE DI PIÙ PAGINE
+     * =========================================================================
+     * Per inserire le tavole reali disegnate dagli studenti:
+     * Sostituisci gli URL segnaposto nell'array "pages" con i percorsi delle tue
+     * immagini (es. "immagini/dante-pag1.jpg", "immagini/dante-pag2.jpg", ecc.).
+     */
+    const comicsData = [
+      {
+        id: 1,
+        title: "Nel Mezzo del Cammin... a Scuola!",
+        category: "dante",
+        authorInfo: "Dante Alighieri • Divina Commedia (Inferno I-V)",
+        studentClass: "Classe 3ª A",
+        students: "Gruppo: Rossi, Bianchi, Verdi",
+        description: "Dante si smarrisce nella selva oscura delle interrogazioni, ma Virgilio lo guida tra Paolo, Francesca e i golosi!",
+        pages: [
+          "https://placehold.co/800x1100/E63946/FFFFFF/png?text=STORIA+1%0APAGINA+1+(Copertina)%0ANel+Mezzo+del+Cammin...%0A(3a+A)",
+          "https://placehold.co/800x1100/1D3557/FFD60A/png?text=STORIA+1+-+PAGINA+2%0ALe+Tre+Fiere+nella+Selva%0A%22Aiuto+Virgilio!%22",
+          "https://placehold.co/800x1100/00B4D8/111111/png?text=STORIA+1+-+PAGINA+3%0ALa+Porta+dell'Inferno%0A%22Lasciate+ogne+speranza...%22",
+          "https://placehold.co/800x1100/FFD60A/111111/png?text=STORIA+1+-+PAGINA+4%0APaolo+e+Francesca%0AFINE+EPISODIO"
+        ]
+      },
+      {
+        id: 2,
+        title: "Chichibio e la Gru... con una Gamba Sola!",
+        category: "novelle",
+        authorInfo: "Giovanni Boccaccio • Decameron (VI, 4)",
+        studentClass: "Classe 3ª B",
+        students: "Gruppo: Esposito, Russo, Marino",
+        description: "Il cuoco Chichibio regala una coscia di gru alla bella Brunetta e cerca di convincere Currado Gianfigliazzi con una battuta geniale!",
+        pages: [
+          "https://placehold.co/800x1100/00B4D8/FFFFFF/png?text=STORIA+2%0APAGINA+1+(Copertina)%0AChichibio+e+la+Gru%0A(3a+B)",
+          "https://placehold.co/800x1100/FFD60A/111111/png?text=STORIA+2+-+PAGINA+2%0AIl+profumo+dell'arrosto%0Ae+la+richiesta+di+Brunetta",
+          "https://placehold.co/800x1100/E63946/FFFFFF/png?text=STORIA+2+-+PAGINA+3%0A%22Signor+mio,+le+gru+non+hanno%0Ase+non+una+coscia!%22"
+        ]
+      },
+      {
+        id: 3,
+        title: "Cavalcanti e il Salto tra le Arche",
+        category: "novelle",
+        authorInfo: "Giovanni Boccaccio • Decameron (VI, 9)",
+        studentClass: "Classe 3ª C",
+        students: "Gruppo: Conti, Gallo, Costa",
+        description: "Assediato dalla brigata di Betto Brunelleschi, il filosofo Guido Cavalcanti risponde con un motto fulmineo e un salto acrobatico.",
+        pages: [
+          "https://placehold.co/800x1100/1D3557/FFFFFF/png?text=STORIA+3%0APAGINA+1+(Copertina)%0AGuido+Cavalcanti%0A(3a+C)",
+          "https://placehold.co/800x1100/FFD60A/111111/png?text=STORIA+3+-+PAGINA+2%0A%22Signori,+voi+mi+potete+dire%0Aa+casa+vostra+cio'+che+vi+piace!%22",
+          "https://placehold.co/800x1100/E63946/FFFFFF/png?text=STORIA+3+-+PAGINA+3%0ASWOOSH!+Il+salto+oltre+l'arca%0AFINE+EPISODIO"
+        ]
+      },
+      {
+        id: 4,
+        title: "Astolfo sulla Luna a Recuperare il Senno",
+        category: "rinascimento",
+        authorInfo: "Ludovico Ariosto • Orlando Furioso (Canto XXXIV)",
+        studentClass: "Classe 3ª D",
+        students: "Gruppo: Fontana, Moretti, Barbieri",
+        description: "Orlando ha perso la testa per Angelica! Astolfo vola sull'Ippogrifo fino alla Luna, dove finiscono tutte le cose perdute sulla Terra.",
+        pages: [
+          "https://placehold.co/800x1100/FFD60A/111111/png?text=STORIA+4%0APAGINA+1+(Copertina)%0AAstolfo+sulla+Luna%0A(3a+D)",
+          "https://placehold.co/800x1100/1D3557/00B4D8/png?text=STORIA+4+-+PAGINA+2%0AIn+volo+sull'Ippogrifo%0Averso+il+cielo!",
+          "https://placehold.co/800x1100/E63946/FFFFFF/png?text=STORIA+4+-+PAGINA+3%0ALa+valle+delle+ampolle%0Ae+il+senno+di+Orlando",
+          "https://placehold.co/800x1100/00B4D8/111111/png?text=STORIA+4+-+PAGINA+4%0AMissione+compiuta!%0AFINE+EPISODIO"
+        ]
+      }
+    ];
+
+    // Riferimenti DOM
+    const comicsGrid = document.getElementById('comicsGrid');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const readerModal = document.getElementById('readerModal');
+    const readerTitle = document.getElementById('readerTitle');
+    const comicPageImg = document.getElementById('comicPageImg');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+    const closeReaderBtn = document.getElementById('closeReader');
+
+    // Stato del lettore
+    let currentComic = null;
+    let currentPageIndex = 0;
+
+    // Renderizza le card dei fumetti
+    function renderComics(filter = 'all') {
+      comicsGrid.innerHTML = '';
+      const filtered = filter === 'all' 
+        ? comicsData 
+        : comicsData.filter(c => c.category === filter);
+
+      filtered.forEach(comic => {
+        const card = document.createElement('article');
+        card.className = 'comic-card';
+        card.innerHTML = `
+          <div class="cover-wrapper" onclick="openReader(${comic.id})">
+            <img src="${comic.pages[0]}" alt="Copertina: ${comic.title}" loading="lazy">
+            <span class="pages-badge">${comic.pages.length} PAGINE</span>
+            <span class="class-badge">${comic.studentClass}</span>
+          </div>
+          <div class="card-body">
+            <div class="author-tag">${comic.authorInfo}</div>
+            <h2 class="card-title">${comic.title}</h2>
+            <p class="card-desc">${comic.description}<br><small><strong>Autori:</strong> ${comic.students}</small></p>
+            <button class="read-btn" onclick="openReader(${comic.id})">📖 SFOGLIA STORIA (${comic.pages.length} TAVOLE)</button>
+          </div>
+        `;
+        comicsGrid.appendChild(card);
+      });
+    }
+
+    // Gestione filtri
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderComics(btn.dataset.filter);
+      });
+    });
+
+    // Apertura lettore multipagina
+    window.openReader = function(comicId) {
+      currentComic = comicsData.find(c => c.id === comicId);
+      if (!currentComic) return;
+      currentPageIndex = 0;
+      readerTitle.textContent = `${currentComic.title} (${currentComic.studentClass})`;
+      updateReaderPage();
+      readerModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    // Aggiorna la tavola visualizzata
+    function updateReaderPage() {
+      if (!currentComic) return;
+      comicPageImg.classList.remove('zoomed');
+      comicPageImg.src = currentComic.pages[currentPageIndex];
+      comicPageImg.alt = `${currentComic.title} - Pagina ${currentPageIndex + 1}`;
+      pageIndicator.textContent = `Pag. ${currentPageIndex + 1} / ${currentComic.pages.length}`;
+      
+      prevPageBtn.disabled = currentPageIndex === 0;
+      nextPageBtn.disabled = currentPageIndex === currentComic.pages.length - 1;
+      document.getElementById('readerStage').scrollTop = 0;
+    }
+
+    // Navigazione pagine
+    prevPageBtn.addEventListener('click', () => {
+      if (currentPageIndex > 0) {
+        currentPageIndex--;
+        updateReaderPage();
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      if (currentComic && currentPageIndex < currentComic.pages.length - 1) {
+        currentPageIndex++;
+        updateReaderPage();
+      }
+    });
+
+    // Zoom rapido al tocco/click sulla tavola per leggere meglio i balloon su smartphone
+    comicPageImg.addEventListener('click', () => {
+      comicPageImg.classList.toggle('zoomed');
+    });
+
+    // Supporto swipe touch sinistra/destra su smartphone (quando non zoomato)
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const readerStage = document.getElementById('readerStage');
+
+    readerStage.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    readerStage.addEventListener('touchend', e => {
+      if (comicPageImg.classList.contains('zoomed')) return;
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0 && currentPageIndex < currentComic.pages.length - 1) {
+          currentPageIndex++;
+          updateReaderPage();
+        } else if (diff < 0 && currentPageIndex > 0) {
+          currentPageIndex--;
+          updateReaderPage();
+        }
+      }
+    }, { passive: true });
+
+    // Chiusura lettore
+    function closeReader() {
+      readerModal.classList.remove('open');
+      document.body.style.overflow = '';
+      comicPageImg.classList.remove('zoomed');
+    }
+
+    closeReaderBtn.addEventListener('click', closeReader);
+
+    // Navigazione da tastiera (Esc, Frecce)
+    document.addEventListener('keydown', e => {
+      if (!readerModal.classList.contains('open')) return;
+      if (e.key === 'Escape') closeReader();
+      if (e.key === 'ArrowRight' && currentPageIndex < currentComic.pages.length - 1) {
+        currentPageIndex++;
+        updateReaderPage();
+      }
+      if (e.key === 'ArrowLeft' && currentPageIndex > 0) {
+        currentPageIndex--;
+        updateReaderPage();
+      }
+    });
+
+    // Inizializzazione
+    renderComics();
+  </script>
+</body>
+</html>
